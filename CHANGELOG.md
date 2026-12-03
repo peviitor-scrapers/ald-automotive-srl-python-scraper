@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.1] - 2026-12-03
+
+### Fixed
+
+- Sursa principala este pagina de cariere Ayvens randata pe server, care nu
+  este limitata pentru retelele cloud; endpointul CXS al Workday raspundea
+  `429 Too Many Requests` din GitHub Actions.
+- Endpointul CXS rămâne ca rezerva daca pagina de cariere isi schimba structura.
+- Titlurile sunt decodate HTML (fara `&amp;`).
+
 ## [2.0.0] - 2026-12-03
 
 ### Changed

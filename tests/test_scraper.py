@@ -49,13 +49,68 @@ class TestRelativeDate(unittest.TestCase):
                              date.today() - timedelta(days=6))
 
 
+def careers_html(location="LPSC - Bucharest, Romania", day=None):
+    day = day or date.today()
+    stamp = day.strftime("%d-%m-%Y")
+    return (
+        '<section id="Vacancy List"><ul>'
+        '<a target="_blank" href="https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/Bucharest/Billing_JR_1">'
+        '<div><span class="x khnPcz"><span class="y sc-mva0qe-0 e">Billing &amp; Accounts</span>'
+        '<dl><dt><span class="z">Department</span></dt><dd><div class="d">Accounting</div></dd>'
+        '<dt><span class="z">Location</span></dt><dd><div class="d">%s</div></dd>'
+        '<dt><span class="z">Date posted</span></dt><dd><div class="d">%s</div></dd>'
+        '</dl></span></div></a></ul></section>' % (location, stamp)
+    )
+
+
+class TestCareersPage(unittest.TestCase):
+    def test_parse_careers_filters_romania(self):
+        jobs = workday.parse_careers(careers_html())
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]["title"], "Billing & Accounts")
+        self.assertEqual(jobs[0]["date"], date.today().isoformat())
+        self.assertEqual(jobs[0]["url"],
+                         "https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/Bucharest/Billing_JR_1")
+
+    def test_parse_careers_skips_other_countries(self):
+        self.assertEqual(workday.parse_careers(careers_html("Amsterdam, Netherlands")), [])
+
+    def test_parse_careers_skips_expired(self):
+        old = date.today() - timedelta(days=200)
+        self.assertEqual(workday.parse_careers(careers_html(day=old)), [])
+
+    def test_find_jobs_prefers_careers_page(self):
+        with mock.patch.object(workday, "_get_html", return_value=careers_html()):
+            jobs = workday.find_jobs()
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]["title"], "Billing & Accounts")
+
+
 class TestUnavailableSource(unittest.TestCase):
+    def test_find_jobs_falls_back_to_workday_api(self):
+        payload = {
+            "jobPostings": [{
+                "title": "Credit Analyst",
+                "externalPath": "/job/Bucharest/Credit-Analyst_JR_1",
+                "locationsText": "Bucharest",
+                "postedOn": "Posted 1 Day Ago",
+            }],
+            "total": 1,
+        }
+        with mock.patch.object(workday, "_get_html", side_effect=OSError("offline")), \
+                mock.patch.object(workday, "_request", return_value=payload):
+            jobs = workday.find_jobs()
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]["title"], "Credit Analyst")
+
     def test_find_jobs_none_when_source_unavailable(self):
-        with mock.patch.object(workday, "_request", side_effect=OSError("offline")):
+        with mock.patch.object(workday, "_get_html", side_effect=OSError("offline")), \
+                mock.patch.object(workday, "_request", side_effect=OSError("offline")):
             self.assertIsNone(workday.find_jobs())
 
     def test_find_jobs_none_on_bad_payload(self):
-        with mock.patch.object(workday, "_request", return_value={}):
+        with mock.patch.object(workday, "_get_html", side_effect=OSError("offline")), \
+                mock.patch.object(workday, "_request", return_value={}):
             self.assertIsNone(workday.find_jobs())
 
 

@@ -1,5 +1,6 @@
 {
   "source": "workday",
+  "careersPageUrl": "https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview",
   "apiBase": "https://api.peviitor.ro/v1",
   "cxsBase": "https://ayvens.wd3.myworkdayjobs.com/wday/cxs/ayvens/AyvensCareers",
   "siteBase": "https://ayvens.wd3.myworkdayjobs.com/AyvensCareers",
