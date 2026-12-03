@@ -28,7 +28,7 @@ SEARCH_TEXT = scraper_config["searchText"]
 PAGE_SIZE = int(scraper_config.get("pageSize") or 20)
 DETAIL_DELAY = float(scraper_config.get("detailDelaySeconds") or 0)
 MAX_AGE = int(scraper_config["maxAgeDays"])
-USER_AGENT = scraper_config["userAgent"]
+USER_AGENT = scraper_config.get("workdayUserAgent") or scraper_config["userAgent"]
 
 ROMANIA_MARKERS = ("bucharest", "bucuresti", "bucure\u0219ti", "romania", "rom\u00e2nia")
 

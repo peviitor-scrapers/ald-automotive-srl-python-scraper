@@ -9,7 +9,7 @@
 | Website | https://www.ayvens.com/ro-ro/ |
 | Career | https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview |
 | Scraperfile | https://github.com/peviitor-scrapers/ald-automotive-srl-python-scraper/actions/workflows/job-seeker-ro-spider.yml |
-| LastScraped | 2026-12-03T17:21:39Z |
+| LastScraped | 2026-12-03T17:29:51Z |
 
 ## Joburi (12)
 
@@ -86,4 +86,4 @@
 - **Regim**: on-site
 
 ---
-_Generat la 2026-12-03T17:23:04Z_
+_Generat la 2026-12-03T17:30:17Z_
