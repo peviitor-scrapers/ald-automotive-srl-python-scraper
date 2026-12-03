@@ -1,0 +1,26 @@
+name: Job Seeker RO Spider
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Ensure company in company core
+        run: python -m scraper.recover
+
+      - name: Run scraper
+        run: python -m scraper.index --upload

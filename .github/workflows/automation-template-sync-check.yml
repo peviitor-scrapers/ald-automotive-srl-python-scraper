@@ -1,0 +1,49 @@
+name: Template Sync Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check required structure
+        run: |
+          python - <<'PY'
+          import pathlib
+          import sys
+
+          root = pathlib.Path('.')
+          required = [
+              'README.md', 'LICENSE', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md',
+              'SECURITY.md', 'CHANGELOG.md', 'requirements.txt',
+              'scraper/__init__.py', 'scraper/index.py', 'scraper/workday.py',
+              'scraper/api.py', 'scraper/job_validator.py', 'scraper/validate_jobs.py',
+              'scraper/markdown_generator.py', 'scraper/config/company.json',
+              'scraper/config/scraper.json', 'docs/index.html', 'docs/jobs.md',
+              'docs/company.json', 'ai/README.md',
+              '.github/workflows/job-seeker-ro-spider.yml',
+              '.github/workflows/automation-testing.yml',
+              '.github/workflows/job-deep-validate.yml',
+              '.github/workflows/automation-template-sync-check.yml',
+              '.github/workflows/job-recovery-from-disaster.yml',
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              print('Missing required files:')
+              for name in missing:
+                  print(' -', name)
+              sys.exit(1)
+          print(f'OK: {len(required)} required files present.')
+          PY

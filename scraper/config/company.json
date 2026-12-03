@@ -1,0 +1,16 @@
+{
+  "id": "17043227",
+  "company": "ALD AUTOMOTIVE SRL",
+  "brand": "Ayvens",
+  "status": "activ",
+  "location": [
+    "București"
+  ],
+  "website": [
+    "https://www.ayvens.com/ro-ro/"
+  ],
+  "career": [
+    "https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview"
+  ],
+  "scraperFile": "https://github.com/peviitor-scrapers/ald-automotive-srl-python-scraper/actions/workflows/job-seeker-ro-spider.yml"
+}

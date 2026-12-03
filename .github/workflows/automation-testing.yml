@@ -1,0 +1,45 @@
+name: Automation Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit and consistency tests
+        run: python -m unittest discover -s tests -v
+
+  company-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure company exists in company core
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+
+          with open("scraper/config/company.json", encoding="utf-8") as handle:
+              company = json.load(handle)
+          url = "https://api.peviitor.ro/v1/firme/company/?cif=" + company["id"]
+          request = urllib.request.Request(url, headers={"User-Agent": "peviitor-ci-check"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              payload = json.loads(response.read().decode("utf-8", "replace"))
+          total = int(payload.get("total") or 0)
+          print(f"{company['company']} (CIF {company['id']}): total={total}")
+          if total < 1:
+              raise SystemExit("Compania lipseste din company core.")
+          PY

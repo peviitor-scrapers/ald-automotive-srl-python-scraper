@@ -1,0 +1,20 @@
+name: Deep Validate Jobs
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+jobs:
+  deep-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate job pages and delete expired jobs
+        run: python -m scraper.validate_jobs --mode content --delete

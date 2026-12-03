@@ -1,0 +1,13 @@
+{
+  "source": "workday",
+  "apiBase": "https://api.peviitor.ro/v1",
+  "cxsBase": "https://ayvens.wd3.myworkdayjobs.com/wday/cxs/ayvens/AyvensCareers",
+  "siteBase": "https://ayvens.wd3.myworkdayjobs.com/AyvensCareers",
+  "searchText": "Bucharest",
+  "pageSize": 20,
+  "detailDelaySeconds": 1.5,
+  "jobDetailsPrefix": "https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/",
+  "maxAgeDays": 180,
+  "expiredMarkers": [],
+  "userAgent": "ald-automotive-srl-python-scraper"
+}

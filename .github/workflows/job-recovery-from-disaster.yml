@@ -1,0 +1,32 @@
+name: Job Recovery From Disaster
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Do not write to company core'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Recover company document
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m scraper.recover --dry-run
+          else
+            python -m scraper.recover
+          fi
