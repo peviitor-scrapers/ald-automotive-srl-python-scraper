@@ -14,12 +14,15 @@ in pagina de cariere. Joburile sunt publicate in API-ul
 2. Daca pagina isi schimba structura, foloseste ca rezerva endpointul public
    CXS al Workday. Pastreaza numai joburile din Romania si le exclude pe cele
    mai vechi de 180 de zile.
-3. Publica joburile in `POST /v1/scraper/jobs/upload/`.
-4. Sterge din peviitor doar joburile proprii (prefixul
+3. Valideaza fiecare job inainte de publicare: URL-ul trebuie sa fie sub
+   prefixul sursei, titlul sa nu fie gol, iar data publicarii sa fie in
+   ultimele 180 de zile. Joburile respinse nu se urca.
+4. Publica joburile in `POST /v1/scraper/jobs/upload/`.
+5. Sterge din peviitor doar joburile proprii (prefixul
    `https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/`) care nu mai apar
    in sursa.
-5. Daca sursa nu poate fi citita, nu sterge joburile existente.
-6. Regenereaza `docs/jobs.md`, `docs/company.json`, `docs/index.html`.
+6. Daca sursa nu poate fi citita, nu sterge joburile existente.
+7. Regenereaza `docs/jobs.md`, `docs/company.json`, `docs/index.html`.
 
 ## Rulare
 

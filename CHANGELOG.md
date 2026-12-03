@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2] - 2026-12-03
+
+### Added
+
+- Validare determinista inainte de upload (`job_validator.validate_job`): URL
+  sub prefixul sursei, titlu nevid si data in ultimele 180 de zile. Joburile
+  respinse nu sunt publicate; daca toate sunt respinse, nu se sterge nimic.
+
 ## [2.0.1] - 2026-12-03
 
 ### Fixed

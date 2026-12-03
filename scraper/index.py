@@ -1,10 +1,11 @@
 """Punctul de intrare al scraperului ALD AUTOMOTIVE SRL.
 
 Flux:
-  1. citeste joburile active din ATS-ul Workday al Ayvens;
-  2. construieste payload-ul de joburi;
-  3. cu `--upload`, urca joburile si sterge joburile expirate ale sursei;
-  4. regenereaza `docs/jobs.md`, `docs/company.json` si `docs/index.html`.
+  1. citeste joburile active din pagina de cariere Ayvens (rezerva: Workday);
+  2. valideaza joburile (URL in sursa, titlu, data sub 180 de zile);
+  3. construieste payload-ul de joburi;
+  4. cu `--upload`, urca joburile si sterge joburile expirate ale sursei;
+  5. regenereaza `docs/jobs.md`, `docs/company.json` si `docs/index.html`.
 """
 
 import argparse
@@ -15,6 +16,7 @@ import sys
 
 from . import api
 from .config import company_config, scraper_config
+from .job_validator import validate_job
 from .markdown_generator import generate_index_html, generate_jobs_markdown
 from .workday import find_jobs
 
@@ -22,6 +24,7 @@ CIF = company_config["id"]
 COMPANY = company_config["company"]
 LOCATION = company_config["location"]
 PREFIX = scraper_config["jobDetailsPrefix"]
+MAX_AGE = int(scraper_config["maxAgeDays"])
 
 
 def map_to_job(raw_job, scraped_at):
@@ -73,19 +76,35 @@ def main(argv=None):
     root = pathlib.Path(__file__).resolve().parents[1]
     scraped_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    print(f"=== Sursa Workday (Ayvens), CIF {CIF} ===")
+    print(f"=== Sursa Ayvens, CIF {CIF} ===")
     jobs = find_jobs()
     if jobs is None:
-        print("EROARE: sursa Workday nu poate fi citita.")
+        print("EROARE: sursa nu poate fi citita.")
         print("Joburile existente nu au fost modificate.")
         return 1
     print(f"Joburi gasite: {len(jobs)}")
     for job in jobs:
         print(f"  - {job['title']} | {job.get('date', '')} | {job['url']}")
 
-    payload = [map_to_job(job, scraped_at) for job in jobs]
+    valid_jobs, skipped = [], []
+    for job in jobs:
+        errors = validate_job(job, PREFIX, MAX_AGE)
+        if errors:
+            skipped.append((job, errors))
+        else:
+            valid_jobs.append(job)
+    if skipped:
+        print(f"Joburi respinse la validare: {len(skipped)}")
+        for job, errors in skipped:
+            print(f"  ! {job.get('title', '')} | {job.get('url', '')}: {', '.join(errors)}")
+    if jobs and not valid_jobs:
+        print("EROARE: niciun job nu a trecut validarea; nu s-a urcat si nu s-a sters nimic.")
+        return 1
+    print(f"Joburi valide de publicat: {len(valid_jobs)}")
+
+    payload = [map_to_job(job, scraped_at) for job in valid_jobs]
     print(json.dumps(payload, indent=2, ensure_ascii=False))
-    fresh = {job["url"] for job in jobs}
+    fresh = {job["url"] for job in valid_jobs}
 
     if args.upload:
         if payload:

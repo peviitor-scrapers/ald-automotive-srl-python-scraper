@@ -2,7 +2,7 @@ import unittest
 from datetime import date, timedelta
 from unittest import mock
 
-from scraper import api, index, workday
+from scraper import api, index, job_validator, workday
 from scraper.config import company_config, scraper_config
 
 
@@ -84,6 +84,38 @@ class TestCareersPage(unittest.TestCase):
             jobs = workday.find_jobs()
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0]["title"], "Billing & Accounts")
+
+
+class TestValidation(unittest.TestCase):
+    def job(self, **overrides):
+        job = {
+            "title": "Credit Analyst",
+            "url": "https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/Bucharest/Credit_JR_1",
+            "date": date.today().isoformat(),
+        }
+        job.update(overrides)
+        return job
+
+    def test_accepts_valid_job(self):
+        self.assertEqual(job_validator.validate_job(
+            self.job(), scraper_config["jobDetailsPrefix"], 180), [])
+
+    def test_rejects_foreign_url(self):
+        errors = job_validator.validate_job(
+            self.job(url="https://example.com/job/1"),
+            scraper_config["jobDetailsPrefix"], 180)
+        self.assertIn("URL in afara sursei", errors)
+
+    def test_rejects_old_job(self):
+        old = (date.today() - timedelta(days=200)).isoformat()
+        errors = job_validator.validate_job(
+            self.job(date=old), scraper_config["jobDetailsPrefix"], 180)
+        self.assertIn("mai vechi de 180 zile", errors)
+
+    def test_rejects_short_title(self):
+        errors = job_validator.validate_job(
+            self.job(title=" "), scraper_config["jobDetailsPrefix"], 180)
+        self.assertIn("titlu lipsa sau prea scurt", errors)
 
 
 class TestUnavailableSource(unittest.TestCase):
