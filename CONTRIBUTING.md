@@ -1,14 +1,31 @@
 # Contributing
 
+Thank you for your interest in contributing!
+
+## Development Setup
+
 ```bash
-python -m unittest discover -s tests -v
-python -m scraper.index               # dry-run
-python -m scraper.index --upload      # publicare in peviitor
+pip install -e ".[dev]"
+pytest -q
 ```
 
-- `scraper/workday.py` citeste endpointul public CXS al Workday (Ayvens)
-  si filtreaza joburile din Romania.
-- Daca sursa nu poate fi citita, `find_jobs()` intoarce `None` si scraperul
-  nu sterge joburile existente.
-- Stergerea vizeaza numai URL-urile de sub
-  `https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/`.
+## Reporting Issues
+
+Open a [GitHub Issue](https://github.com/peviitor-scrapers/ald-automotive-srl-python-scraper/issues) with:
+- Clear description of the problem
+- Steps to reproduce
+- Expected vs actual behavior
+
+## Job Sources
+
+A derived scraper extracts jobs from the company's own careers listing
+(`https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview`) and its job sitemap (``).
+
+If the careers page changes its DOM structure, update the **selector cascades**
+in `config/scraper.json` (primary + fallbacks) — the self-healing cascade in
+`scraper/self_healing.py` and the tests in `tests/` mean one broken selector
+should not fail a run. Add a test per new fallback level.
+
+## License
+
+By contributing, you agree that your contributions will be licensed under the MIT License.

@@ -1,56 +1,78 @@
-# ALD AUTOMOTIVE SRL - scraper peviitor.ro
+# scraper-py — Python scraper template
 
-Scraper Python pentru joburile publicate de **ALD AUTOMOTIVE SRL** (CIF `17043227`), brand
-**Ayvens**, pe pagina de cariere
-[ayvens.com/ro-ro/.../careers-overview](https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview).
-Anunturile sunt gazduite in ATS-ul Workday al Ayvens, iar linkurile lor apar
-in pagina de cariere. Joburile sunt publicate in API-ul
-[peviitor.ro](https://api.peviitor.ro).
+The unified job-scraper template for [peviitor.ro](https://peviitor.ro), described in
+[chapter 21 — Unified scraper model](../21-unified-scraper-model.md). `requests` + BeautifulSoup,
+pytest, plus an **optional** adaptive layer via [Scrapling](https://github.com/D4Vinci/Scrapling).
 
-## Ce face
+> **This is a template.** `config/*.json` ships `{{PLACEHOLDER}}` values — see
+> [chapter 21](../21-unified-scraper-model.md) for what each value means. Copy this
+> folder into a new repo and fill them in.
 
-1. Citeste pagina de cariere Ayvens pentru Romania, randata pe server, de unde
-   preia titlul, locatia, data publicarii si linkul Workday al fiecarui anunt.
-2. Daca pagina isi schimba structura, foloseste ca rezerva endpointul public
-   CXS al Workday. Pastreaza numai joburile din Romania si le exclude pe cele
-   mai vechi de 180 de zile.
-3. Valideaza fiecare job inainte de publicare: URL-ul trebuie sa fie sub
-   prefixul sursei, titlul sa nu fie gol, iar data publicarii sa fie in
-   ultimele 180 de zile. Joburile respinse nu se urca.
-4. Publica joburile in `POST /v1/scraper/jobs/upload/`.
-5. Sterge din peviitor doar joburile proprii (prefixul
-   `https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/`) care nu mai apar
-   in sursa.
-6. Daca sursa nu poate fi citita, nu sterge joburile existente.
-7. Regenereaza `docs/jobs.md`, `docs/company.json`, `docs/index.html`.
+## Where this fits in the peViitor workflow
 
-## Rulare
+This is **step 3 of 6** of the organization's workflow: pick a free company → reserve it → **build the scraper** → publish → get validated → hand over
+([full guide](https://github.com/peviitor-scrapers/peviitor-evidenta/blob/main/TUTORIAL.md)).
+
+- **Reserve the company first** on the [evidence page](https://peviitor-scrapers.github.io/peviitor-evidenta/) (**Rezerva** opens a form; org members only), so nobody builds it twice. A reservation holds for 14 days.
+- **Keep the repo in the `peviitor-scrapers` organization** and put the reserved CIF in `config/company.json` (`"id"`). That is how the evidence page links the repo to the company, marks it `in_lucru`,
+  and later scores it under *Top utilizatori → Scrapere* (validated = active company in Solr, jobs in Solr, ≥ 90% of jobs follow the standard, green CI, score ≥ 80).
+- **Changing hands?** Use the same form on the evidence page (**Preda / renunta**).
+
+## Quick start
 
 ```bash
-python -m unittest discover -s tests -v
-python -m scraper.index               # dry-run
-python -m scraper.index --upload      # publicare + cleanup
+python -m venv .venv && . .venv/bin/activate     # or .venv\Scripts\activate on Windows
+pip install -e ".[dev]"
+pytest                                            # run the suite
+python -m scraper.main --dry-run                  # run the pipeline without writing
 ```
 
-Fara dependinte externe; necesita Python 3.9+.
+Optional adaptive selectors:
 
-## Structura
+```bash
+pip install -e ".[adaptive]"    # pulls in scrapling
+```
 
-- `scraper/index.py` - orchestrare.
-- `scraper/workday.py` - citirea paginii de cariere Ayvens, cu rezerva pe Workday CXS.
-- `scraper/api.py` - API-ul peviitor (upload, delete, company core).
-- `scraper/job_validator.py`, `scraper/validate_jobs.py` - verificare joburi.
-- `scraper/recover.py` - refacerea documentului de companie.
-- `scraper/markdown_generator.py` - generarea paginii `docs/`.
-- `scraper/config/` - `company.json`, `scraper.json`.
-- `tests/`, `docs/`, `ai/`.
+## Layout
 
-## Workflow-uri
+| Path | Role |
+|---|---|
+| `config/company.json` | company identity — single source of truth |
+| `config/scraper.json` | sources, **selector cascades**, retry policy, delays |
+| `scraper/self_healing.py` | **generic** cascade: `first_match`, `locate_articles`, `json_ld_job_postings`, `scrapling_text` |
+| `scraper/validate.py` | **generic** data validation + `assert_scrape_yielded_jobs` (canary) |
+| `scraper/fetch.py` | `requests` + retry / full-jitter backoff |
+| `scraper/parse.py` | site-specific: `parse_listing` on the cascade |
+| `scraper/api.py` | peviitor API client |
+| `scraper/main.py` | orchestration: scrape → validate → canary → upsert → diff |
+| `ai/AGENTS.md` | rules + how the cascade works |
+| `ai/SELF-HEALING.md` | the cascade in depth, JS↔Python parity, Scrapling notes |
 
-| Workflow | Rol |
-| --- | --- |
-| `job-seeker-ro-spider.yml` | ruleaza zilnic scraperul si publica joburile |
-| `automation-testing.yml` | teste la push/PR + verificare company core |
-| `job-deep-validate.yml` | verificare saptamanala a URL-urilor de job |
-| `automation-template-sync-check.yml` | verifica fisierele obligatorii de template |
-| `job-recovery-from-disaster.yml` | reface compania in company core la nevoie |
+## The cascade in one paragraph
+
+Every field is extracted by trying strategies top to bottom until one returns a
+non-empty value: **primary CSS → fallback CSS → structural (itemprop / aria /
+JSON-LD) → regex → (optional) Scrapling adaptive relocation**. Each step has its
+own `try/except`; a failed or rescued step is logged immediately. If a whole
+run scrapes nothing, the **canary** raises before any file or API write. Full
+detail in [`ai/SELF-HEALING.md`](ai/SELF-HEALING.md).
+
+## JavaScript-rendered career sites (Playwright)
+
+If the job list is built client-side, `requests` only sees an empty shell. Set
+`rendering` in `config/scraper.json`:
+
+```json
+"rendering": {"mode": "browser", "waitSelector": ".job-card", "timeoutMs": 30000}
+```
+
+`static` (default) never launches a browser; `browser` always renders;
+`auto` renders only when the static HTML parses to zero jobs. The scrape
+workflow installs Chromium only when the mode is not `static`. Locally:
+`python -m playwright install chromium`. Code: `scraper/browser.py`; tests:
+`tests/test_browser.py` (fake Playwright, plus one `@pytest.mark.browser` test
+against real Chromium, skipped if absent: `pytest -m browser`).
+
+## License
+
+MIT.

@@ -1,16 +1,43 @@
 # Security Policy
 
-## Raportarea unei vulnerabilități
+## Supported Versions
 
-Nu deschide un issue public. Raportează problemele de securitate privat, prin
-GitHub Security Advisories pe acest repository sau la
-[aocpeviitor@gmail.com](mailto:aocpeviitor@gmail.com).
+| Version | Supported          |
+| ------- | ------------------ |
+| 0.x     | :white_check_mark: |
 
-Vom confirma raportul în maximum 5 zile lucrătoare și vom lucra la remediere
-înainte de divulgare.
+## Reporting a Vulnerability
 
-## Domeniu
+If you discover a security vulnerability, please report it by:
 
-- Scraperul folosește doar API-uri publice și nu stochează credențiale.
-- Nu se commit date personale, token-uri, cookie-uri sau capturi de sesiune.
-- Joburile publicate conțin doar datele publice ale ofertelor.
+1. **Do NOT** create a public GitHub issue
+2. Email the maintainer directly
+3. Include a detailed description of the vulnerability
+4. Provide steps to reproduce
+
+We will respond within 48 hours and work with you to address the issue.
+
+## Security Best Practices
+
+When using this project:
+
+- Never commit `.env` files or credentials to the repository
+- Store secrets in GitHub Secrets for CI/CD
+- Rotate credentials regularly
+- Review Peviitor API access permissions
+
+## Dependencies
+
+This project's dependencies are declared in `pyproject.toml` / `requirements.txt`.
+Check for known vulnerabilities with:
+
+```bash
+pip install pip-audit
+pip-audit
+```
+
+Keep dependencies up to date with:
+
+```bash
+pip install --upgrade -e ".[dev]"
+```

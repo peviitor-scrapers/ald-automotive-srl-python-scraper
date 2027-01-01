@@ -1,37 +1,51 @@
 # Contributor Covenant Code of Conduct
 
-## Angajamentul nostru
+## Our Pledge
 
-Ne angajăm să facem din participarea la acest proiect o experiență fără
-hărțuire pentru toată lumea, indiferent de vârstă, dizabilitate, etnie,
-identitate de gen, nivel de experiență, naționalitate, aspect, religie sau
-orientare sexuală.
+We as members, contributors, and leaders pledge to make participation in our
+community a harassment-free experience for everyone, regardless of age, body
+size, visible or invisible disability, ethnicity, sex characteristics, gender
+identity and expression, level of experience, education, socio-economic status,
+nationality, personal appearance, race, religion, or sexual identity
+and orientation.
 
-## Standarde
+## Our Standards
 
-Comportamente care contribuie la un mediu pozitiv:
+Examples of behavior that contributes to a positive environment:
 
-- empatie și respect față de ceilalți;
-- feedback constructiv, acceptat cu deschidere;
-- responsabilitate pentru greșeli și învățare din ele;
-- transparență și colaborare.
+* Using welcoming and inclusive language
+* Being respectful of differing viewpoints and experiences
+* Gracefully accepting constructive criticism
+* Focusing on what is best for the community
+* Showing empathy towards other community members
 
-Comportamente inacceptabile:
+Examples of unacceptable behavior:
 
-- limbaj sau imagini sexualizate, atenție sexuală nedorită;
-- trolling, insulte, atacuri personale sau politice;
-- hărțuire publică sau privată;
-- publicarea de informații private fără acord;
-- alte comportamente nepotrivite într-un context profesional.
+* Trolling, insulting or derogatory comments, and personal or political attacks
+* Public or private harassment
+* Publishing others' private information without explicit permission
+* Other conduct which could reasonably be considered inappropriate in a professional setting
 
-## Aplicare
+## Enforcement Responsibilities
 
-Abaterile pot fi raportate la [aocpeviitor@gmail.com](mailto:aocpeviitor@gmail.com)
-sau pe [Discord](https://discord.gg/KPMkdUfQNu). Toate sesizările sunt
-analizate prompt și confidențial. Responsabilii comunității pot corecta, avertiza
-sau exclude temporar/permanent persoanele care încalcă regulile.
+Community leaders are responsible for clarifying and enforcing our standards of
+acceptable behavior and will take appropriate and fair corrective action in
+response to any behavior that they deem inappropriate, threatening, offensive,
+or harmful.
 
-## Atribuire
+## Scope
 
-Adaptat din [Contributor Covenant](https://www.contributor-covenant.org/),
-versiunea 2.1.
+This Code of Conduct applies within all community spaces, and also applies when
+an individual is officially representing the community in public spaces.
+
+## Enforcement
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the project maintainer at the email address listed in the repository.
+All complaints will be reviewed and investigated promptly and fairly.
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org),
+version 2.0, available at
+https://www.contributor-covenant.org/version/2/0/code_of_conduct.html.
